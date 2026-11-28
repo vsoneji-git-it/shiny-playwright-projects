@@ -1,0 +1,22 @@
+{
+  "topic": "orders",
+  "messages": [
+    {
+      "key": "order-1001",
+      "partition": 0,
+      "offset": 0,
+      "value": {
+        "order_id": "1001",
+        "status": "created"
+      }
+    },
+    {
+      "key": "order-1002",
+      "partition": 1,
+      "offset": 0,
+      "value": {
+        "status": "mystery"
+      }
+    }
+  ]
+}
