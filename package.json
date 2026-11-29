@@ -1,0 +1,20 @@
+{
+  "name": "testingproject",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "agent:demo": "node --experimental-strip-types src/orchestrator.ts",
+    "test:agent": "playwright test tests/kafka-agent.spec.ts --project=chromium",
+    "test:kafka:integration": "playwright test tests/kafka.integration.spec.ts --project=chromium"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6",
+    "kafkajs": "^2.2.4"
+  }
+}
