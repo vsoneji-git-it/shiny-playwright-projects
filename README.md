@@ -48,6 +48,48 @@ npm run agent:demo -- malformed --fail-on-findings
 npm run test:agent
 ```
 
+## Run the KafkaJS integration test
+
+The integration test publishes a uniquely keyed event and verifies that a
+consumer with a unique group ID receives the matching event. The consumer reads
+from the beginning of the topic so it cannot miss the new event while resolving
+its initial offset; it ignores records whose key doesn't match this run. Use a
+dedicated test topic, since older records on it will also be read. The test is
+skipped unless `KAFKA_INTEGRATION=1` is set. The test topic must already exist,
+and the Kafka principal needs permission to produce to it, consume from it, and
+use a consumer group.
+
+Required settings:
+
+- `KAFKA_INTEGRATION=1`
+- `KAFKA_BROKERS` — comma-separated broker addresses
+- `KAFKA_TEST_TOPIC` — existing topic reserved for integration testing
+
+Optional connection settings:
+
+- `KAFKA_SSL` — defaults to `true`; set to `false` only for a trusted local
+  plaintext broker
+- `KAFKA_CLIENT_ID` — base client ID; a unique run ID is appended
+- `KAFKA_SASL_MECHANISM` — `plain`, `scram-sha-256`, or `scram-sha-512`
+- `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` — both required with SASL;
+  SASL credentials require TLS
+
+For example, in PowerShell:
+
+```powershell
+$env:KAFKA_INTEGRATION = "1"
+$env:KAFKA_BROKERS = "broker.example:9092"
+$env:KAFKA_TEST_TOPIC = "playwright-integration"
+$env:KAFKA_SASL_MECHANISM = "plain"
+$env:KAFKA_SASL_USERNAME = "your-username"
+$env:KAFKA_SASL_PASSWORD = "your-password"
+npm run test:kafka:integration
+```
+
+Provide credentials through your local secret store or CI secret variables;
+never commit them or print them in test output. AWS Secrets Manager retrieval
+is not part of this first integration milestone.
+
 ## Extending the prototype
 
 - Add a real Kafka reader behind the inspection tool, keeping it read-only.
