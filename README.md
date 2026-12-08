@@ -48,47 +48,77 @@ npm run agent:demo -- malformed --fail-on-findings
 npm run test:agent
 ```
 
-## Run the KafkaJS integration test
+## Run the local KafkaJS tests
 
-The integration test publishes a uniquely keyed event and verifies that a
-consumer with a unique group ID receives the matching event. The consumer reads
-from the beginning of the topic so it cannot miss the new event while resolving
-its initial offset; it ignores records whose key doesn't match this run. Use a
-dedicated test topic, since older records on it will also be read. The test is
-skipped unless `KAFKA_INTEGRATION=1` is set. The test topic must already exist,
-and the Kafka principal needs permission to produce to it, consume from it, and
-use a consumer group.
+Kafka tests live in `tests/KAFKAtests`. The producer test verifies a keyed JSON
+publish, and the integration test verifies that a consumer with a unique group
+ID receives the matching event. The consumer ignores older records and uses
+the test topic's existing messages to establish its initial offset. The tests
+are skipped unless `KAFKA_INTEGRATION=1` is set. The default local settings
+assume a plaintext broker at `localhost:9092` and an existing
+`playwright-integration` topic.
 
-Required settings:
+Run against the local Docker broker:
 
-- `KAFKA_INTEGRATION=1`
-- `KAFKA_BROKERS` — comma-separated broker addresses
-- `KAFKA_TEST_TOPIC` — existing topic reserved for integration testing
+```powershell
+$env:KAFKA_INTEGRATION = "1"
+npm run test:kafka
+npx playwright show-report
+```
 
-Optional connection settings:
+The list reporter prints each test and its steps in the terminal. The HTML
+report includes JSON attachments for every test: fixture input/output for agent
+tests, and broker/security settings, topic, published message, acknowledgement,
+and consumed message details for broker tests. Credentials are never included.
+Use `npm run test:kafka:integration` to run only the produce-consume test.
 
-- `KAFKA_SSL` — defaults to `true`; set to `false` only for a trusted local
-  plaintext broker
+Override these optional settings when needed:
+
+- `KAFKA_BROKERS` — comma-separated broker addresses; defaults to
+  `localhost:9092`
+- `KAFKA_TEST_TOPIC` — existing topic reserved for integration testing;
+  defaults to `playwright-integration`
+- `KAFKA_SSL` — defaults to `false`; set to `true` for TLS
 - `KAFKA_CLIENT_ID` — base client ID; a unique run ID is appended
 - `KAFKA_SASL_MECHANISM` — `plain`, `scram-sha-256`, or `scram-sha-512`
 - `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` — both required with SASL;
   SASL credentials require TLS
 
-For example, in PowerShell:
+For an authenticated broker, set the SASL credentials and TLS explicitly:
 
 ```powershell
 $env:KAFKA_INTEGRATION = "1"
 $env:KAFKA_BROKERS = "broker.example:9092"
 $env:KAFKA_TEST_TOPIC = "playwright-integration"
+$env:KAFKA_SSL = "true"
 $env:KAFKA_SASL_MECHANISM = "plain"
 $env:KAFKA_SASL_USERNAME = "your-username"
 $env:KAFKA_SASL_PASSWORD = "your-password"
-npm run test:kafka:integration
+npm run test:kafka
 ```
 
 Provide credentials through your local secret store or CI secret variables;
 never commit them or print them in test output. AWS Secrets Manager retrieval
 is not part of this first integration milestone.
+
+## Run the SQL Server connection test
+
+The SQL Server test is opt-in and requires a reachable server. Set its
+connection details in your local environment, then run:
+
+```powershell
+$env:SQL_INTEGRATION = "1"
+$env:SQL_HOST = "your-server"
+$env:SQL_PORT = "1433"
+$env:SQL_DATABASE = "your-database"
+$env:SQL_USERNAME = "your-username"
+$env:SQL_PASSWORD = "your-password"
+npm run test:sql:integration
+```
+
+`SQL_ENCRYPT` and `SQL_TRUST_SERVER_CERTIFICATE` default to `false`. Keep
+credentials in a local secret store or CI secret variables, never in source
+control.
 
 ## Extending the prototype
 
