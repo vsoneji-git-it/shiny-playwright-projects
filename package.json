@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "agent:demo": "node --experimental-strip-types src/orchestrator.ts",
-    "test:agent": "playwright test tests/kafka-agent.spec.ts --project=chromium",
-    "test:kafka:integration": "playwright test tests/kafka.integration.spec.ts --project=chromium"
+    "test:agent": "playwright test tests/KAFKAtests/kafka-agent.spec.ts --project=chromium",
+    "test:kafka": "playwright test tests/KAFKAtests --project=chromium",
+    "test:kafka:integration": "playwright test tests/KAFKAtests/kafka.integration.spec.ts --project=chromium",
+    "test:sql:integration": "playwright test tests/sqlconnection.spec.ts --project=chromium"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +17,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
-    "kafkajs": "^2.2.4"
+    "kafkajs": "^2.2.4",
+    "mssql": "^12.8.4",
+    "pg": "^8.23.1"
   }
 }
