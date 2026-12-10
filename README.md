@@ -101,24 +101,42 @@ Provide credentials through your local secret store or CI secret variables;
 never commit them or print them in test output. AWS Secrets Manager retrieval
 is not part of this first integration milestone.
 
-## Run the SQL Server connection test
+## SQL database QA agent
 
-The SQL Server test is opt-in and requires a reachable server. Set its
-connection details in your local environment, then run:
+The TypeScript Playwright SQL Server helpers live in `tests/dbtests`. They use
+Windows Integrated Security through `msnodesqlv8` and do not accept or store
+SQL usernames or passwords. Install Microsoft ODBC Driver 18 or 17 for SQL
+Server on every standalone Windows machine.
+
+Check the installed SQL Server ODBC driver:
 
 ```powershell
-$env:SQL_INTEGRATION = "1"
-$env:SQL_HOST = "your-server"
-$env:SQL_PORT = "1433"
-$env:SQL_DATABASE = "your-database"
-$env:SQL_USERNAME = "your-username"
-$env:SQL_PASSWORD = "your-password"
-npm run test:sql:integration
+npm run check:db:odbc
 ```
 
-`SQL_ENCRYPT` and `SQL_TRUST_SERVER_CERTIFICATE` default to `false`. Keep
-credentials in a local secret store or CI secret variables, never in source
-control.
+Set the server and database in the local environment, then run the checks:
+
+```powershell
+$env:SQL_SERVER = "localhost\SQLEXPRESS"
+$env:SQL_DATABASE = "master"
+$env:SQL_ENCRYPT = "false"
+$env:SQL_TRUST_SERVER_CERTIFICATE = "no"
+$env:SQL_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
+npm run test:db
+```
+
+The tests use the current Windows identity; ensure that identity has access to
+the database and `dbo.TestOrders`. They exercise the full connection/query/
+result path for all-orders, unshipped-orders, and sales-by-category queries,
+and fail if a query returns no rows. The live tests run only when `SQL_SERVER`
+and `SQL_DATABASE` are set. The helper exposes `dbconnection`, `dbquery`,
+`dbexecution`, and `getResults`. `dbexecution` always rolls back its
+transaction.
+
+The `SQL Database Tests` GitHub Actions workflow runs at 08:00 UTC Monday
+through Friday. It requires a self-hosted Windows x64 runner on the SQL Express
+machine, with ODBC Driver 18 installed and the runner's Windows identity
+authorized to read `dbo.TestOrders`. It can also be started manually.
 
 ## Extending the prototype
 
