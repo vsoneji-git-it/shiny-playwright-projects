@@ -1,6 +1,6 @@
-import { Kafka, logLevel, type KafkaConfig } from "kafkajs";
+import { logLevel, type KafkaConfig } from "kafkajs";
 
-function kafkaConnectionConfig(): KafkaConfig {
+export function getKafkaConfig(): KafkaConfig {
   const brokers = (process.env.KAFKA_BROKERS?.trim() || "localhost:9092")
     .split(",")
     .map((broker) => broker.trim())
@@ -65,8 +65,9 @@ export type KafkaConnectionSummary = {
   security: string;
 };
 
-export function getKafkaConnectionSummary(): KafkaConnectionSummary {
-  const config = kafkaConnectionConfig();
+export function getKafkaConnectionSummary(
+  config = getKafkaConfig(),
+): KafkaConnectionSummary {
   if (typeof config.brokers === "function") {
     throw new Error("Kafka broker discovery functions are not supported in tests");
   }
@@ -79,8 +80,4 @@ export function getKafkaConnectionSummary(): KafkaConnectionSummary {
         ? "TLS"
         : "plaintext",
   };
-}
-
-export function createKafkaClient(clientId: string): Kafka {
-  return new Kafka({ ...kafkaConnectionConfig(), clientId });
 }

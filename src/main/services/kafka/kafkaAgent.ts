@@ -1,15 +1,18 @@
-const { spawn } = require("node:child_process");
-const { readFile } = require("node:fs/promises");
-const { resolve } = require("node:path");
+import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-type KafkaMessage = {
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+export type KafkaMessage = {
   key: string;
   partition: number;
   offset: number;
   value: Record<string, unknown>;
 };
 
-type AgentRequest = {
+export type AgentRequest = {
   goal: string;
   topic: string;
   messages: KafkaMessage[];
@@ -23,7 +26,7 @@ type AgentFinding = {
   offset: number;
 };
 
-type AgentReport = {
+export type AgentReport = {
   status: "passed" | "issues_found";
   goal: string;
   topic: string;
@@ -79,8 +82,8 @@ function isAgentReport(value: unknown): value is AgentReport {
   );
 }
 
-function runKafkaAgent(request: AgentRequest): Promise<AgentReport> {
-  const agentPath = resolve(__dirname, "..", "agent", "kafka_agent.py");
+export function runKafkaAgent(request: AgentRequest): Promise<AgentReport> {
+  const agentPath = resolve(__dirname, "kafka_agent.py");
   const python = process.env.KAFKA_AGENT_PYTHON || "python";
 
   return new Promise((resolveReport, reject) => {
@@ -141,7 +144,11 @@ async function loadScenario(scenario: string): Promise<AgentRequest> {
   if (scenario !== "healthy" && scenario !== "malformed") {
     throw new Error(`Unknown scenario "${scenario}". Use "healthy" or "malformed".`);
   }
-  const fixturePath = resolve(__dirname, "..", "fixtures", `orders-${scenario}.json`);
+  const fixturePath = resolve(
+    __dirname,
+    "../../../test/resources/testData/kafka",
+    `orders-${scenario}.json`,
+  );
   const contents = await readFile(fixturePath, "utf8");
   const fixture: unknown = JSON.parse(contents);
   if (
@@ -173,9 +180,10 @@ async function main() {
   }
 }
 
-module.exports = { runKafkaAgent };
-
-if (require.main === module) {
+if (
+  process.argv[1] &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+) {
   main().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

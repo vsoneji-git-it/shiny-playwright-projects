@@ -1,0 +1,2 @@
+{"index":{"_id":"local-cash-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"cash.payment","type":"2"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"cash"},"trace":{"id":"local-trace-cash-001"},"message":"Sample cash event","transaction":{"amount":40}}

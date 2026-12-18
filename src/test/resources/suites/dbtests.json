@@ -1,0 +1,10 @@
+{
+  "name": "dbtests",
+  "specDirectory": "src/test/specs/dbtests",
+  "npmScript": "test:db",
+  "liveRequires": [
+    "SQL_SERVER + SQL_DATABASE for Integrated Security",
+    "SQL_INTEGRATION=1 + SQL_HOST + SQL_USERNAME + SQL_PASSWORD for SQL login"
+  ],
+  "offlineTests": true
+}

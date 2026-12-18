@@ -1,0 +1,2 @@
+{"index":{"_id":"local-error-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"trade.rejected","type":"31"},"service":{"name":"log-advisor-trading"},"log":{"level":"ERROR"},"labels":{"topic":"error"},"trace":{"id":"local-trace-error-001"},"message":"Sample rejected trade event","error":{"type":"validation_error","message":"Insufficient funds"}}

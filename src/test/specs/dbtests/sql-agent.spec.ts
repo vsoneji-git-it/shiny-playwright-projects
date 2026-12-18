@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { getSqlConnectionOptions, SQLAgent } from './sqlAgent';
+import { getSqlConnectionOptions } from '../../config/DatabaseConfig';
+import { SQLAgent } from '../../../main/services/database/sqlAgent';
 
 const databaseConfigured = Boolean(
 	process.env.SQL_SERVER && process.env.SQL_DATABASE,
@@ -37,7 +38,7 @@ test.describe('SQL Agent', () => {
 			'Set SQL_SERVER and SQL_DATABASE to run the live SQL check.',
 		);
 
-		const agent = new SQLAgent();
+		const agent = new SQLAgent(getSqlConnectionOptions());
 		const rows = await agent.getResults('SELECT 1 AS connection_check');
 
 		expect(rows).toHaveLength(1);
@@ -50,7 +51,7 @@ test.describe('SQL Agent', () => {
 			'Set SQL_SERVER and SQL_DATABASE to run the live SQL validations.',
 		);
 
-		const rows = await new SQLAgent().getResults(
+		const rows = await new SQLAgent(getSqlConnectionOptions()).getResults(
 			'SELECT * FROM dbo.TestOrders;',
 		);
 		expect(rows.length, 'Expected dbo.TestOrders to contain rows.').toBeGreaterThan(0);
@@ -62,7 +63,7 @@ test.describe('SQL Agent', () => {
 			'Set SQL_SERVER and SQL_DATABASE to run the live SQL validations.',
 		);
 
-		const rows = await new SQLAgent().getResults(
+		const rows = await new SQLAgent(getSqlConnectionOptions()).getResults(
 			'SELECT * FROM dbo.TestOrders WHERE ShipDate IS NULL;',
 		);
 		expect(rows.length, 'Expected at least one unshipped order.').toBeGreaterThan(0);
@@ -75,7 +76,7 @@ test.describe('SQL Agent', () => {
 			'Set SQL_SERVER and SQL_DATABASE to run the live SQL validations.',
 		);
 
-		const rows = await new SQLAgent().getResults(
+		const rows = await new SQLAgent(getSqlConnectionOptions()).getResults(
 			`SELECT Category, SUM(Quantity * UnitPrice) AS SalesTotal
 FROM dbo.TestOrders
 WHERE OrderStatus <> 'Cancelled'

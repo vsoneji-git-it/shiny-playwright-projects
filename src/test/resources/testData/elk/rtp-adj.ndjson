@@ -1,0 +1,2 @@
+{"index":{"_id":"local-adj-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"adjustment.applied","type":"5"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"adj"},"trace":{"id":"local-trace-adj-001"},"message":"Sample adjustment event","transaction":{"amount":-5}}

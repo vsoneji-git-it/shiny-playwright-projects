@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
-// @ts-ignore TS2306: orchestrator currently has no module declaration.
-import { runKafkaAgent } from "../../src/orchestrator";
-import { attachJsonReport } from "./testReporting";
+import { runKafkaAgent } from "../../../main/services/kafka/kafkaAgent.ts";
+import { attachJsonReport } from "../../support/testReporting";
 
 test("agent reports a clean Kafka fixture as passed", async ({}, testInfo) => {
   const request = {
