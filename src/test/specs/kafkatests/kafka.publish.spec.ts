@@ -2,9 +2,12 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import {
   createKafkaClient,
+} from "../../../main/services/kafka/kafkaClient";
+import {
+  getKafkaConfig,
   getKafkaConnectionSummary,
-} from "./kafkaClient";
-import { attachJsonReport } from "./testReporting";
+} from "../../config/KafkaConfig";
+import { attachJsonReport } from "../../support/testReporting";
 
 test.describe("KafkaJS publishing", () => {
   test.skip(
@@ -16,8 +19,12 @@ test.describe("KafkaJS publishing", () => {
     const runId = randomUUID();
     const topic =
       process.env.KAFKA_TEST_TOPIC?.trim() || "playwright-integration";
-    const connection = getKafkaConnectionSummary();
-    const kafka = createKafkaClient(`playwright-kafka-publisher-${runId}`);
+    const kafkaConfig = getKafkaConfig();
+    const connection = getKafkaConnectionSummary(kafkaConfig);
+    const kafka = createKafkaClient(
+      `playwright-kafka-publisher-${runId}`,
+      kafkaConfig,
+    );
     const producer = kafka.producer();
     let connected = false;
 

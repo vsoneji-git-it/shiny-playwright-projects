@@ -4,13 +4,16 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "agent:demo": "node --experimental-strip-types src/orchestrator.ts",
-    "test:agent": "playwright test tests/KAFKAtests/kafka-agent.spec.ts --project=chromium",
-    "test:kafka": "playwright test tests/KAFKAtests --project=chromium",
-    "test:kafka:integration": "playwright test tests/KAFKAtests/kafka.integration.spec.ts --project=chromium",
-    "test:sql:integration": "playwright test tests/sqlconnection.spec.ts --project=chromium",
-    "check:db:odbc": "node --experimental-strip-types tests/dbtests/checkOdbc.ts",
-    "test:db": "playwright test tests/dbtests/sql-agent.spec.ts --project=chromium"
+    "agent:demo": "node --experimental-strip-types src/main/services/kafka/kafkaAgent.ts",
+    "test:agent": "playwright test src/test/specs/kafkatests/kafka-agent.spec.ts --project=chromium",
+    "test:kafka": "playwright test src/test/specs/kafkatests --project=chromium",
+    "test:kafka:integration": "playwright test src/test/specs/kafkatests/kafka.integration.spec.ts --project=chromium",
+    "test:sql:integration": "playwright test src/test/specs/dbtests/sqlconnection.spec.ts --project=chromium",
+    "test:elk": "playwright test src/test/specs/elktests --project=chromium",
+    "elk:seed": "node --experimental-strip-types scripts/seedLocalElk.mjs",
+    "check:db:odbc": "node --experimental-strip-types scripts/checkOdbc.ts",
+    "test:db": "playwright test src/test/specs/dbtests --project=chromium",
+    "test:all": "playwright test --project=chromium"
   },
   "keywords": [],
   "author": "",

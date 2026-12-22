@@ -1,0 +1,2 @@
+{"index":{"_id":"local-ord-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"order.accepted","type":"3"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"ord"},"trace":{"id":"local-trace-ord-001"},"message":"Sample order event","transaction":{"amount":89.99}}

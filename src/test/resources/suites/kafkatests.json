@@ -1,0 +1,7 @@
+{
+  "name": "kafkatests",
+  "specDirectory": "src/test/specs/kafkatests",
+  "npmScript": "test:kafka",
+  "liveRequires": ["KAFKA_INTEGRATION=1"],
+  "offlineTests": true
+}

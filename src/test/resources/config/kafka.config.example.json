@@ -1,0 +1,6 @@
+{
+  "KAFKA_BROKERS": "localhost:9092",
+  "KAFKA_TEST_TOPIC": "playwright-integration",
+  "KAFKA_SSL": "false",
+  "KAFKA_INTEGRATION": "1"
+}

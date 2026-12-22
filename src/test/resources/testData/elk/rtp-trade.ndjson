@@ -1,0 +1,2 @@
+{"index":{"_id":"local-trade-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"trade.created","type":"1"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"trade"},"trace":{"id":"local-trace-trade-001"},"message":"Sample trade event","transaction":{"amount":125.5}}

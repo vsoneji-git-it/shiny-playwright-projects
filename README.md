@@ -1,120 +1,58 @@
-# Kafka QA Agent prototype
+# Standalone QA test workspace
 
-A beginner-friendly, read-only Kafka QA demo that combines a TypeScript
-orchestrator with a small Python agent. It runs against local JSON fixtures, so
-no Kafka broker, credentials, or database is needed.
+This repository contains independent Playwright checks for SQL Server,
+Elasticsearch, and Kafka, plus a fixture-based Kafka QA agent demo.
 
-## What it demonstrates
+## Project layout
 
-1. The TypeScript orchestrator loads a Kafka topic fixture and sends a JSON
-   request to the Python agent over standard input.
-2. The agent plans a supported QA task and selects its `inspect_kafka_topic`
-   tool.
-3. The tool checks required order fields and allowed statuses.
-4. The agent returns a structured report with its plan, tool result, findings,
-   and summary.
+- `src/main/services` — reusable database, Elasticsearch, and Kafka adapters.
+- `src/test/specs` — Playwright suites, grouped as `dbtests`, `elktests`, and
+  `kafkatests`.
+- `src/test/config` — typed configuration loaded from local environment
+  variables.
+- `src/test/resources` — safe config examples, suite mappings, and test data.
+- `src/test/examples` — exploratory examples, excluded from the normal suite.
+- `scripts` — local validation/seeding commands.
+- `docs` — suite-specific setup and layout notes.
+- `logs` — generated Playwright results and HTML reports.
 
-This first milestone uses transparent rules rather than an LLM. It demonstrates
-the tool-using agent pattern without an API key; an LLM planner and live Kafka
-adapter can be added as separate next steps.
+See [the layout guide](docs/test-layout.md) and
+[`suite-mapping.json`](src/test/resources/suite-mapping.json).
 
 ## Requirements
 
 - Node.js 22.6 or newer
-- Python 3.10 or newer
-- Existing npm dependencies (`npm install` if they have not been installed)
+- Python 3.10 or newer for the Kafka fixture-agent tests
+- Existing npm dependencies (`npm install` if needed)
 
-If `python` is not on `PATH`, set `KAFKA_AGENT_PYTHON` to the Python executable
-path before running the commands.
+Set `KAFKA_AGENT_PYTHON` if `python` is not on `PATH`.
 
-## Run the demo
-
-```powershell
-npm run agent:demo
-npm run agent:demo -- malformed
-```
-
-The healthy scenario returns `passed`. The malformed scenario reports a missing
-`order_id` and an unexpected order status. Add `--fail-on-findings` to return a
-non-zero exit code when the report contains findings:
+## Run tests
 
 ```powershell
-npm run agent:demo -- malformed --fail-on-findings
-```
-
-## Run focused tests
-
-```powershell
-npm run test:agent
-```
-
-## Run the local KafkaJS tests
-
-Kafka tests live in `tests/KAFKAtests`. The producer test verifies a keyed JSON
-publish, and the integration test verifies that a consumer with a unique group
-ID receives the matching event. The consumer ignores older records and uses
-the test topic's existing messages to establish its initial offset. The tests
-are skipped unless `KAFKA_INTEGRATION=1` is set. The default local settings
-assume a plaintext broker at `localhost:9092` and an existing
-`playwright-integration` topic.
-
-Run against the local Docker broker:
-
-```powershell
-$env:KAFKA_INTEGRATION = "1"
+npm run test:db
+npm run test:elk
 npm run test:kafka
-npx playwright show-report
+npm run test:all
 ```
 
-The list reporter prints each test and its steps in the terminal. The HTML
-report includes JSON attachments for every test: fixture input/output for agent
-tests, and broker/security settings, topic, published message, acknowledgement,
-and consumed message details for broker tests. Credentials are never included.
-Use `npm run test:kafka:integration` to run only the produce-consume test.
+`test:all` runs the configured Playwright specs in Chromium. External-service
+checks remain opt-in: SQL live queries require `SQL_SERVER` and `SQL_DATABASE`;
+Elasticsearch requires `ELK_INTEGRATION=1`; Kafka broker tests require
+`KAFKA_INTEGRATION=1`. Fixture-based tests run without those services.
 
-Override these optional settings when needed:
+## SQL Server
 
-- `KAFKA_BROKERS` — comma-separated broker addresses; defaults to
-  `localhost:9092`
-- `KAFKA_TEST_TOPIC` — existing topic reserved for integration testing;
-  defaults to `playwright-integration`
-- `KAFKA_SSL` — defaults to `false`; set to `true` for TLS
-- `KAFKA_CLIENT_ID` — base client ID; a unique run ID is appended
-- `KAFKA_SASL_MECHANISM` — `plain`, `scram-sha-256`, or `scram-sha-512`
-- `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` — both required with SASL;
-  SASL credentials require TLS
-
-For an authenticated broker, set the SASL credentials and TLS explicitly:
-
-```powershell
-$env:KAFKA_INTEGRATION = "1"
-$env:KAFKA_BROKERS = "broker.example:9092"
-$env:KAFKA_TEST_TOPIC = "playwright-integration"
-$env:KAFKA_SSL = "true"
-$env:KAFKA_SASL_MECHANISM = "plain"
-$env:KAFKA_SASL_USERNAME = "your-username"
-$env:KAFKA_SASL_PASSWORD = "your-password"
-npm run test:kafka
-```
-
-Provide credentials through your local secret store or CI secret variables;
-never commit them or print them in test output. AWS Secrets Manager retrieval
-is not part of this first integration milestone.
-
-## SQL database QA agent
-
-The TypeScript Playwright SQL Server helpers live in `tests/dbtests`. They use
-Windows Integrated Security through `msnodesqlv8` and do not accept or store
-SQL usernames or passwords. Install Microsoft ODBC Driver 18 or 17 for SQL
-Server on every standalone Windows machine.
-
-Check the installed SQL Server ODBC driver:
+The primary DB suite uses Windows Integrated Security through Microsoft ODBC
+Driver 18 or 17 and never accepts SQL usernames or passwords. Check the
+installed driver:
 
 ```powershell
 npm run check:db:odbc
 ```
 
-Set the server and database in the local environment, then run the checks:
+Configure the local environment and run against a SQL Server containing
+`dbo.TestOrders`:
 
 ```powershell
 $env:SQL_SERVER = "localhost\SQLEXPRESS"
@@ -125,23 +63,67 @@ $env:SQL_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
 npm run test:db
 ```
 
-The tests use the current Windows identity; ensure that identity has access to
-the database and `dbo.TestOrders`. They exercise the full connection/query/
-result path for all-orders, unshipped-orders, and sales-by-category queries,
-and fail if a query returns no rows. The live tests run only when `SQL_SERVER`
-and `SQL_DATABASE` are set. The helper exposes `dbconnection`, `dbquery`,
-`dbexecution`, and `getResults`. `dbexecution` always rolls back its
-transaction.
+See [`database.config.example.json`](src/test/resources/config/database.config.example.json)
+for the non-secret settings. The live checks issue read-only queries; the
+`dbexecution` helper rolls its transaction back.
 
-The `SQL Database Tests` GitHub Actions workflow runs at 08:00 UTC Monday
-through Friday. It requires a self-hosted Windows x64 runner on the SQL Express
-machine, with ODBC Driver 18 installed and the runner's Windows identity
-authorized to read `dbo.TestOrders`. It can also be started manually.
+An additional SQL-login connectivity check is opt-in and reads its credentials
+only from the environment:
 
-## Extending the prototype
+```powershell
+$env:SQL_INTEGRATION = "1"
+$env:SQL_HOST = "localhost"
+$env:SQL_USERNAME = "<your-test-user>"
+$env:SQL_PASSWORD = "<your-test-password>"
+$env:SQL_DATABASE = "master"
+npm run test:sql:integration
+```
 
-- Add a real Kafka reader behind the inspection tool, keeping it read-only.
-- Add Playwright, PostgreSQL, and SQL Server checks as separate tools that the
-  orchestrator can run and report together.
-- Add an LLM planner with explicit tool allowlisting and human approval for any
-  action that changes data or infrastructure.
+Never commit or print the SQL password. The PostgreSQL pool helper is available
+at `src/main/services/database/postgresClient.ts`; its environment settings are
+listed in [`postgres.config.example.json`](src/test/resources/config/postgres.config.example.json).
+
+## Elasticsearch
+
+See [the standalone ELK guide](docs/elktests.md). Seed the dedicated local
+index and run validations with:
+
+```powershell
+$env:ELK_URL = "http://localhost:9200"
+$env:ELK_INTEGRATION = "1"
+npm run elk:seed
+npm run test:elk
+```
+
+For secured Elasticsearch, use HTTPS and set `ELK_PASSWORD` only in the local
+environment. The client rejects credentials over HTTP. Fixtures go to the
+isolated `elk-local-advisor-trading` index; they do not write to the
+production-looking `logs-advisor-trading` index.
+
+## Kafka
+
+`test:kafka` runs the local Kafka agent tests and broker checks. The producer
+and produce/consume integration tests are skipped unless
+`KAFKA_INTEGRATION=1` is set. Defaults use `localhost:9092` and the existing
+`playwright-integration` topic.
+
+```powershell
+$env:KAFKA_INTEGRATION = "1"
+npm run test:kafka
+```
+
+For SASL, set `KAFKA_SSL=true`, `KAFKA_SASL_MECHANISM`,
+`KAFKA_SASL_USERNAME`, and `KAFKA_SASL_PASSWORD` in the environment. Credentials
+require TLS and are not included in reports. See
+[`kafka.config.example.json`](src/test/resources/config/kafka.config.example.json).
+
+The fixture-driven Python agent can also be run directly:
+
+```powershell
+npm run agent:demo
+npm run agent:demo -- malformed
+npm run agent:demo -- malformed --fail-on-findings
+```
+
+Playwright writes test results to `logs/test-results` and the HTML report to
+`playwright-report`.

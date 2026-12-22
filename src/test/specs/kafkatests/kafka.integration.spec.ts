@@ -2,9 +2,12 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import {
   createKafkaClient,
+} from "../../../main/services/kafka/kafkaClient";
+import {
+  getKafkaConfig,
   getKafkaConnectionSummary,
-} from "./kafkaClient";
-import { attachJsonReport } from "./testReporting";
+} from "../../config/KafkaConfig";
+import { attachJsonReport } from "../../support/testReporting";
 
 type KafkaEvent = {
   correlationId: string;
@@ -50,9 +53,11 @@ test.describe("KafkaJS integration", () => {
       process.env.KAFKA_TEST_TOPIC?.trim() || "playwright-integration";
 
     const runId = randomUUID();
-    const connection = getKafkaConnectionSummary();
+    const kafkaConfig = getKafkaConfig();
+    const connection = getKafkaConnectionSummary(kafkaConfig);
     const kafka = createKafkaClient(
       `${process.env.KAFKA_CLIENT_ID?.trim() || "playwright-kafka-integration"}-${runId}`,
+      kafkaConfig,
     );
     const producer = kafka.producer();
     const consumer = kafka.consumer({

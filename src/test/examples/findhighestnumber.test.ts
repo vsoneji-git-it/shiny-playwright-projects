@@ -8,7 +8,7 @@ test('find highest number in an array', async () => {
 });
 
 test('first print', async () => {
-    //let username: string = 'Example User';
+    //let username: string = 'Varad';
     //let points: number = 100;
     //let active: boolean = true;
     //console.log('This is the first print statement' + ' ' + username + ' ' + points + ' ' + active);
@@ -19,7 +19,7 @@ test('first print', async () => {
     let decimal: number = 6.5;
     let booleanValue: boolean = true;
     let binary: number = 0x8988;
-    let sentence: string = 'My Name is Example User';
+    let sentence: string = 'My Name is Varad Soneji';
 
     // String
     let greeting: string = "Hello, Typescript";
@@ -37,6 +37,7 @@ test('first print', async () => {
     console.log(`sentence: ${sentence}, decimal: ${decimal}`);
 
     console.log(scores);
+
   });
 
 test('Another test', async () => {

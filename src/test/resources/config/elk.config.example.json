@@ -1,0 +1,9 @@
+{
+  "ELK_URL": "https://localhost:9200",
+  "ELK_USERNAME": "elastic",
+  "ELK_TLS_REJECT_UNAUTHORIZED": "false",
+  "ELK_TEST_INDEX": "elk-local-advisor-trading",
+  "ELK_KIBANA_URL": "http://localhost:5601",
+  "ELK_REQUEST_TIMEOUT_MS": "10000",
+  "ELK_INTEGRATION": "1"
+}

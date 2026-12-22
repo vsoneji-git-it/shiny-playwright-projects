@@ -1,0 +1,5 @@
+{
+  "dbtests": "suites/dbtests.json",
+  "elktests": "suites/elktests.json",
+  "kafkatests": "suites/kafkatests.json"
+}

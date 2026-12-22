@@ -1,0 +1,7 @@
+{
+  "name": "elktests",
+  "specDirectory": "src/test/specs/elktests",
+  "npmScript": "test:elk",
+  "liveRequires": ["ELK_INTEGRATION=1", "ELK_URL"],
+  "offlineTests": false
+}

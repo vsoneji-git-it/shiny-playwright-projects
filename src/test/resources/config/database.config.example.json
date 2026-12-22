@@ -1,0 +1,7 @@
+{
+  "SQL_SERVER": "localhost\\SQLEXPRESS",
+  "SQL_DATABASE": "master",
+  "SQL_ODBC_DRIVER": "ODBC Driver 18 for SQL Server",
+  "SQL_ENCRYPT": "false",
+  "SQL_TRUST_SERVER_CERTIFICATE": "no"
+}
