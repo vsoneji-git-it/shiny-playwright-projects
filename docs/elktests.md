@@ -8,28 +8,27 @@ deletes documents or writes to `logs-advisor-trading`.
 ## Local setup
 
 The local Elasticsearch Docker container must publish port `9200`. Start
-Elasticsearch and Kibana if needed, then set the connection values in the
-current PowerShell session. Do not put credentials in the example JSON or
-commit them:
+Elasticsearch and Kibana if needed, then create the ignored local config file
+from the safe example:
 
 ```powershell
-$env:ELK_URL = "https://localhost:9200"
-$env:ELK_USERNAME = "elastic"
-$env:ELK_PASSWORD = "<your-local-elastic-password>"
-$env:ELK_TLS_REJECT_UNAUTHORIZED = "false"
-$env:ELK_KIBANA_URL = "http://localhost:5601"
-$env:ELK_TEST_INDEX = "elk-local-advisor-trading"
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 $env:ELK_INTEGRATION = "1"
+npm run test:elk
 ```
 
-If the local container has security disabled and serves plain HTTP, set
-`$env:ELK_URL = "http://localhost:9200"` and leave `ELK_PASSWORD` unset. The
-client rejects sending a password over HTTP. For a trusted certificate, leave
-TLS verification enabled (the default) and optionally set `ELK_CA_CERT_PATH`
-to the CA PEM file instead of disabling verification. Setting
+`.env.local` is loaded by the shared ELK configuration used by both the tests
+and the seed command. It is ignored by Git, and shell or CI environment values
+take precedence over values in the file. The example targets an unsecured local
+HTTP listener; leave `ELK_PASSWORD` unset for that setup because the client
+rejects sending a password over HTTP.
+
+For an authenticated cluster, edit only `.env.local` to use an HTTPS `ELK_URL`
+and set `ELK_PASSWORD` there. Keep TLS verification enabled and optionally set
+`ELK_CA_CERT_PATH` to the trusted CA PEM file. Setting
 `ELK_TLS_REJECT_UNAUTHORIZED=false` is intended only for a local development
-container with its generated self-signed certificate. `ELK_PASSWORD` is read
-from the environment and is never included in reports.
+container with its generated self-signed certificate, and must not be combined
+with `ELK_CA_CERT_PATH`. `ELK_PASSWORD` is never included in reports.
 
 ## Seed and run
 
@@ -56,16 +55,25 @@ The default test run skips live Elasticsearch checks unless
 Playwright runs. Reports attach the matched hit JSON and a Kibana Discover URL
 for each result.
 
+## GitHub Actions
+
+The `elk-tests.yml` workflow runs at 08:00 GMT Monday through Friday and can
+also be started manually. It uses the same self-hosted Windows x64 runner as
+the SQL DB tests, so that runner must have the unsecured local Elasticsearch
+instance available at `http://localhost:9200`. The workflow writes only to the
+dedicated `elk-local-advisor-trading` test index.
+
 ## Configuration
 
-See
+See [`.env.example`](../.env.example) for safe local defaults and optional
+settings, and
 [`elk.config.example.json`](../src/test/resources/config/elk.config.example.json)
-for the supported environment-variable names. Defaults are HTTPS on
-`localhost:9200`, username `elastic`, index `elk-local-advisor-trading`, Kibana
-on `localhost:5601`, and strict TLS certificate verification. Invalid
-configuration, HTTP errors, request timeouts, malformed JSON, and failed
-fixture bulk items fail explicitly rather than being returned as empty search
-results.
+for the supported environment-variable names. Without a local override, the
+defaults are HTTPS on `localhost:9200`, username `elastic`, index
+`elk-local-advisor-trading`, Kibana on `localhost:5601`, and strict TLS
+certificate verification. Invalid configuration, HTTP errors, request
+timeouts, malformed JSON, and failed fixture bulk items fail explicitly rather
+than being returned as empty search results.
 
 This workspace did not contain the prior Elasticsearch connector, topic
 constants, or BAT suite JSON referenced in the supplied notes. The new

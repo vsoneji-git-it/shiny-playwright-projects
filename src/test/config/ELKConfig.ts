@@ -1,5 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { config as loadEnv } from "dotenv";
 import type { ElasticsearchConfig } from "../../main/services/elasticsearch/elasticsearchClient.ts";
+
+const localEnvPath = resolve(process.cwd(), ".env.local");
+if (existsSync(localEnvPath)) {
+  const result = loadEnv({ path: localEnvPath });
+  if (result.error) throw result.error;
+}
 
 function readBoolean(name: string, fallback: boolean): boolean {
   const value = process.env[name]?.trim().toLowerCase();
