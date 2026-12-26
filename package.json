@@ -23,6 +23,7 @@
     "@playwright/test": "^1.65.1",
     "@types/mssql": "^12.3.2",
     "@types/node": "^26.6.6",
+    "dotenv": "^18.0.10",
     "kafkajs": "^2.2.4",
     "mssql": "^12.8.4",
     "pg": "^8.23.1"
