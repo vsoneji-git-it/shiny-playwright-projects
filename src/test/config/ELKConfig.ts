@@ -38,8 +38,18 @@ export function getElasticsearchConfig(): ElasticsearchConfig {
   if (password !== undefined && !password) {
     throw new Error("ELK_PASSWORD must not be empty when set");
   }
-  if (password !== undefined && url.protocol !== "https:") {
-    throw new Error("ELK_PASSWORD requires an HTTPS ELK_URL");
+  const apiKey = process.env.ELK_API_KEY?.trim();
+  if (process.env.ELK_API_KEY !== undefined && !apiKey) {
+    throw new Error("ELK_API_KEY must not be empty when set");
+  }
+  if (password !== undefined && apiKey !== undefined) {
+    throw new Error("Set either ELK_PASSWORD or ELK_API_KEY, not both");
+  }
+  if (
+    (password !== undefined || apiKey !== undefined) &&
+    url.protocol !== "https:"
+  ) {
+    throw new Error("ELK_PASSWORD and ELK_API_KEY require an HTTPS ELK_URL");
   }
 
   const caPath = process.env.ELK_CA_CERT_PATH?.trim();
@@ -69,6 +79,7 @@ export function getElasticsearchConfig(): ElasticsearchConfig {
     url,
     username,
     password,
+    apiKey,
     verifyTls,
     caCertificate: caPath ? readFileSync(caPath) : undefined,
     index,

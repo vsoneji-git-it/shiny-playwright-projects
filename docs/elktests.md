@@ -1,6 +1,6 @@
 # Standalone Elasticsearch log validation
 
-This Playwright suite targets an Elasticsearch 8.x node directly. It does not
+This Playwright suite targets an Elasticsearch node directly. It does not
 depend on the trading application, VPN, or a remote LPL cluster. It creates or
 updates only the dedicated `elk-local-advisor-trading` test index; it never
 deletes documents or writes to `logs-advisor-trading`.
@@ -24,11 +24,21 @@ HTTP listener; leave `ELK_PASSWORD` unset for that setup because the client
 rejects sending a password over HTTP.
 
 For an authenticated cluster, edit only `.env.local` to use an HTTPS `ELK_URL`
-and set `ELK_PASSWORD` there. Keep TLS verification enabled and optionally set
-`ELK_CA_CERT_PATH` to the trusted CA PEM file. Setting
+and set `ELK_PASSWORD` there. For Elastic Cloud, use its Elasticsearch
+endpoint and set `ELK_API_KEY` to the **encoded API key value**, not the key's
+display name or its ID. The key must be copied when created; Elasticsearch
+does not reveal an existing key's secret again. If the `testApiKey` secret is
+no longer available, create a replacement key with that name and revoke the
+old one after updating your local config. Scope it to the test index and the
+operations used by the seeder and tests. Do not commit the key or paste it into
+chat.
+
+Use either `ELK_PASSWORD` or `ELK_API_KEY`, not both. Both require HTTPS. Keep
+TLS verification enabled and optionally set `ELK_CA_CERT_PATH` to the trusted
+CA PEM file. Setting
 `ELK_TLS_REJECT_UNAUTHORIZED=false` is intended only for a local development
 container with its generated self-signed certificate, and must not be combined
-with `ELK_CA_CERT_PATH`. `ELK_PASSWORD` is never included in reports.
+with `ELK_CA_CERT_PATH`. Credentials are never included in reports.
 
 ## Seed and run
 
@@ -57,16 +67,36 @@ for each result.
 
 ## GitHub Actions
 
-The `elk-tests.yml` workflow runs at 08:00 GMT Monday through Friday and can
-also be started manually. It uses the same self-hosted Windows x64 runner as
-the SQL DB tests, so that runner must have the unsecured local Elasticsearch
-instance available at `http://localhost:9200`. The workflow writes only to the
-dedicated `elk-local-advisor-trading` test index.
+The `elk-tests.yml` workflow runs local Docker tests at 08:00 GMT Monday
+through Friday and can also be started manually. The local job uses the
+self-hosted Windows x64 runner, which must have Elasticsearch available at
+`http://localhost:9200`; it writes only to `elk-local-advisor-trading`.
+
+When manually starting the workflow, select `run_cloud_tests` to also run
+against the Elastic Cloud Serverless project. The Cloud job uses the same
+self-hosted Windows x64 runner as the local job. Configure these GitHub
+repository variables:
+
+- `ELK_CLOUD_URL`: Elasticsearch endpoint.
+- `ELK_CLOUD_KIBANA_URL`: Kibana endpoint.
+- `ELK_API_KEY_FILE`: path on the runner to a protected file containing the
+  encoded value of a narrowly scoped API key. Restrict the file's ACL to the
+  runner service account; do not store the key in GitHub Actions secrets.
+
+The workflow reads the API key only in the test step, and does not include it
+in uploaded reports. Keep the Cloud API key limited to the dedicated test
+index and required operations.
+
+The Cloud job targets version `9.7.0` and writes only to
+`elk-cloud-ci-advisor-trading`. Update `ELK_EXPECTED_VERSION` in the workflow
+if the Serverless project version changes. Serverless mode skips the
+cluster-health check; the suite still checks authentication and version via
+the Elasticsearch root endpoint. The scheduled job remains local-only.
 
 ## Configuration
 
 See [`.env.example`](../.env.example) for safe local defaults and optional
-settings, and
+settings, including the Cloud API-key variable, and
 [`elk.config.example.json`](../src/test/resources/config/elk.config.example.json)
 for the supported environment-variable names. Without a local override, the
 defaults are HTTPS on `localhost:9200`, username `elastic`, index

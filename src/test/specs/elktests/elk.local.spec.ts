@@ -23,7 +23,7 @@ const expectedEventTypes = ["1", "2", "3", "5", "31"];
 test.describe("Standalone Elasticsearch log validation", () => {
   test.skip(
     process.env.ELK_INTEGRATION !== "1",
-    "Set ELK_INTEGRATION=1 to run against the local Elasticsearch instance",
+    "Set ELK_INTEGRATION=1 to run against the configured Elasticsearch instance",
   );
   test.describe.configure({ mode: "serial" });
 
@@ -32,8 +32,10 @@ test.describe("Standalone Elasticsearch log validation", () => {
 
   test.beforeAll(async () => {
     if (process.env.ELK_INTEGRATION !== "1") return;
-    const health = await client.getClusterHealth();
-    expect(["green", "yellow"]).toContain(health.status);
+    if (process.env.ELK_SERVERLESS !== "1") {
+      const health = await client.getClusterHealth();
+      expect(["green", "yellow"]).toContain(health.status);
+    }
     await seedLocalElk();
   });
 
@@ -44,7 +46,7 @@ test.describe("Standalone Elasticsearch log validation", () => {
       "/",
     );
     const version = response.data?.version?.number;
-    expect(version).toBe("8.16.1");
+    expect(version).toBe(process.env.ELK_EXPECTED_VERSION?.trim() || "8.16.1");
     await testInfo.attach("Elasticsearch connection", {
       body: Buffer.from(
         JSON.stringify(
@@ -53,7 +55,8 @@ test.describe("Standalone Elasticsearch log validation", () => {
             index: config.index,
             version,
             tlsVerification: config.url.protocol === "https:" && config.verifyTls,
-            authenticated: config.password !== undefined,
+            authenticated:
+              config.password !== undefined || config.apiKey !== undefined,
           },
           null,
           2,
@@ -65,14 +68,19 @@ test.describe("Standalone Elasticsearch log validation", () => {
 
   test("rejects invalid credentials", async () => {
     test.skip(
-      config.password === undefined,
-      "Set ELK_PASSWORD to verify Elasticsearch authentication",
+      config.password === undefined && config.apiKey === undefined,
+      "Set ELK_PASSWORD or ELK_API_KEY to verify Elasticsearch authentication",
     );
     const invalidClient = createElasticsearchClient({
       ...config,
-      password: "deliberately-invalid-password",
+      password:
+        config.apiKey === undefined ? "deliberately-invalid-password" : undefined,
+      apiKey:
+        config.apiKey === undefined
+          ? undefined
+          : "deliberately-invalid-api-key",
     });
-    await expect(invalidClient.getClusterHealth()).rejects.toMatchObject({
+    await expect(invalidClient.count(config.index)).rejects.toMatchObject({
       statusCode: 401,
     } satisfies Partial<ElasticsearchHttpError>);
   });

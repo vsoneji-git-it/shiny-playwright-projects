@@ -6,6 +6,7 @@ export type ElasticsearchConfig = {
   url: URL;
   username: string;
   password?: string;
+  apiKey?: string;
   verifyTls: boolean;
   caCertificate?: Buffer;
   index: string;
@@ -60,7 +61,9 @@ export class ElasticsearchClient {
     const headers: Record<string, string> = {
       accept: "application/json",
     };
-    if (this.config.password !== undefined) {
+    if (this.config.apiKey !== undefined) {
+      headers.authorization = `ApiKey ${this.config.apiKey}`;
+    } else if (this.config.password !== undefined) {
       headers.authorization = `Basic ${Buffer.from(
         `${this.config.username}:${this.config.password}`,
       ).toString("base64")}`;
