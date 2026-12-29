@@ -1,0 +1,2 @@
+{"index":{"_id":"local-polling-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"polling.recorded","type":"99"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"polling"},"trace":{"id":"local-trace-polling-001"},"message":"Sample polling event"}

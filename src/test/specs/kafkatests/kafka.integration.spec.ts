@@ -89,7 +89,7 @@ test.describe("KafkaJS integration", () => {
       });
 
       await test.step(`Start consumer group playwright-kafka-${runId}`, async () => {
-        await consumer.subscribe({ topic, fromBeginning: true });
+        await consumer.subscribe({ topic, fromBeginning: false });
         await consumer.run({
           eachMessage: async ({ partition, message }) => {
             if (message.key?.toString("utf8") !== runId) return;
