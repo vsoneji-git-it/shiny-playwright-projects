@@ -1,0 +1,2 @@
+{"index":{"_id":"local-info-001"}}
+{"@timestamp":"{{timestamp}}","event":{"action":"info.recorded","type":"11"},"service":{"name":"log-advisor-trading"},"log":{"level":"INFO"},"labels":{"topic":"info"},"trace":{"id":"local-trace-info-001"},"message":"Sample info event"}
