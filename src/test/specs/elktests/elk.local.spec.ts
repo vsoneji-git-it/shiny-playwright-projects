@@ -17,8 +17,16 @@ const requiredFields = [
   "labels.topic",
   "trace.id",
 ] as const;
-const expectedTopics = ["trade", "cash", "ord", "adj", "error"];
-const expectedEventTypes = ["1", "2", "3", "5", "31"];
+const expectedTopics = [
+  "trade",
+  "cash",
+  "ord",
+  "adj",
+  "error",
+  "info",
+  "polling",
+];
+const expectedEventTypes = ["1", "2", "3", "5", "31", "11", "99"];
 
 test.describe("Standalone Elasticsearch log validation", () => {
   test.skip(
@@ -87,10 +95,13 @@ test.describe("Standalone Elasticsearch log validation", () => {
 
   test("validates required fields and expected event types on every fixture", async ({
   }, testInfo) => {
-    const hits =
-      await client.searchAll<Record<string, unknown>>(config.index, {
+    const hits = await client.searchAll<Record<string, unknown>>(
+      config.index,
+      {
         match_all: {},
-      }, 2);
+      },
+      2,
+    );
     expect(hits.length).toBeGreaterThanOrEqual(expectedEventTypes.length);
 
     for (const hit of hits) {
@@ -129,7 +140,10 @@ test.describe("Standalone Elasticsearch log validation", () => {
   }, testInfo) => {
     const counts = await client.countByTopic(config.index);
     for (const topic of expectedTopics) {
-      expect(counts[topic] || 0, `Topic "${topic}" has no documents`).toBeGreaterThan(0);
+      expect(
+        counts[topic] || 0,
+        `Topic "${topic}" has no documents`,
+      ).toBeGreaterThan(0);
     }
     expect(counts).toEqual(
       Object.fromEntries(expectedTopics.map((topic) => [topic, 1])),
@@ -221,12 +235,19 @@ test.describe("Standalone Elasticsearch log validation", () => {
     })();
 
     try {
-      const actualCount = await client.waitForDocs(config.index, 6, 3_000);
+      const actualCount = await client.waitForDocs(
+        config.index,
+        expectedTopics.length + 1,
+      );
       await delayedIndexing;
-      expect(actualCount).toBeGreaterThanOrEqual(6);
+      expect(actualCount).toBeGreaterThanOrEqual(expectedTopics.length + 1);
       await expect(
-        client.waitForDocs(config.index, 7, 100),
-      ).rejects.toThrow(/Timed out waiting for 7 documents.*found 6/);
+        client.waitForDocs(config.index, expectedTopics.length + 2, 100),
+      ).rejects.toThrow(
+        new RegExp(
+          `Timed out waiting for ${expectedTopics.length + 2} documents.*found ${expectedTopics.length + 1}`,
+        ),
+      );
     } finally {
       await delayedIndexing;
       await client.request(

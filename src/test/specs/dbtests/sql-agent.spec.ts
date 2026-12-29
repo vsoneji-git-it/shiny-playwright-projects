@@ -9,11 +9,11 @@ const databaseConfigured = Boolean(
 test.describe('SQL Agent', () => {
 	test('builds an Integrated Security connection without credentials', () => {
 		const options = getSqlConnectionOptions({
-			server: '10.30.80.21',
+			server: 'sql-test.example.invalid',
 			database: 'test_database',
 		});
 
-		expect(options.server).toBe('10.30.80.21');
+		expect(options.server).toBe('sql-test.example.invalid');
 		expect(options.database).toBe('test_database');
 		expect(options.driver).toBe('ODBC Driver 18 for SQL Server');
 		expect(options.options?.trustedConnection).toBe(true);
