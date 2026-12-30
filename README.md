@@ -1,7 +1,6 @@
-# Standalone QA test workspace
+# QA Test Workspace for KAFKA, ELK and DB
 
-This repository contains independent Playwright checks for SQL Server,
-Elasticsearch, and Kafka, plus a fixture-based Kafka QA agent demo.
+This repository contains independent Playwright checks for Kafka, Elasticsearch, and SQL Server, plus a fixture-based Kafka QA agent demo.
 
 ## Project layout
 
@@ -18,6 +17,7 @@ Elasticsearch, and Kafka, plus a fixture-based Kafka QA agent demo.
 
 See [the layout guide](docs/test-layout.md) and
 [`suite-mapping.json`](src/test/resources/suite-mapping.json).
+For reporting vulnerabilities, see the [security policy](SECURITY.md).
 
 ## Requirements
 

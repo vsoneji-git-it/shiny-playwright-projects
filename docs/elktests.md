@@ -67,31 +67,36 @@ for each result.
 
 ## GitHub Actions
 
-The `elk-tests.yml` workflow runs local Docker tests at 08:00 GMT Monday
-through Friday and can also be started manually. The local job uses the
-self-hosted Windows x64 runner, which must have Elasticsearch available at
-`http://localhost:9200`; it writes only to `elk-local-advisor-trading`.
+The workflows are separate so a queued local runner does not delay a Cloud
+run:
 
-When manually starting the workflow, select `run_cloud_tests` to also run
-against the Elastic Cloud Serverless project. The Cloud job uses the same
-self-hosted Windows x64 runner as the local job. Configure these GitHub
-repository variables:
+- [`elk-tests-local.yml`](../.github/workflows/elk-tests-local.yml) runs local
+  Docker tests at 08:00 GMT Monday through Friday and can also be started
+  manually. It uses the self-hosted Windows x64 runner, which must have
+  Elasticsearch available at `http://localhost:9200`; it writes only to
+  `elk-local-advisor-trading`.
+- [`elk-tests-cloud.yml`](../.github/workflows/elk-tests-cloud.yml) runs
+  manually against the Elastic Cloud Serverless project on a GitHub-hosted
+  Ubuntu runner.
 
+For the Cloud workflow, configure these GitHub repository variables and
+secret:
 - `ELK_CLOUD_URL`: Elasticsearch endpoint.
 - `ELK_CLOUD_KIBANA_URL`: Kibana endpoint.
-- `ELK_API_KEY_FILE`: path on the runner to a protected file containing the
-  encoded value of a narrowly scoped API key. Restrict the file's ACL to the
-  runner service account; do not store the key in GitHub Actions secrets.
+- `ELK_API_KEY`: repository secret containing the encoded value of a narrowly
+  scoped API key.
 
-The workflow reads the API key only in the test step, and does not include it
-in uploaded reports. Keep the Cloud API key limited to the dedicated test
-index and required operations.
+The Cloud workflow exposes the secret only to its validation and test steps
+and does not include it in uploaded reports. Keep the Cloud API key limited to
+the dedicated test index and required operations. Remove the obsolete
+`ELK_API_KEY_FILE` repository variable and runner-local key file after
+verifying the new workflow configuration.
 
 The Cloud job targets version `9.7.0` and writes only to
-`elk-cloud-ci-advisor-trading`. Update `ELK_EXPECTED_VERSION` in the workflow
-if the Serverless project version changes. Serverless mode skips the
+`elk-cloud-ci-advisor-trading`. Update `ELK_EXPECTED_VERSION` in the Cloud
+workflow if the Serverless project version changes. Serverless mode skips the
 cluster-health check; the suite still checks authentication and version via
-the Elasticsearch root endpoint. The scheduled job remains local-only.
+the Elasticsearch root endpoint. Only the local workflow is scheduled.
 
 ## Configuration
 
