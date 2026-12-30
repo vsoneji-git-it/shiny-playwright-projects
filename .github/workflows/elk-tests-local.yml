@@ -1,0 +1,50 @@
+name: Elasticsearch Local Tests
+
+on:
+  schedule:
+    - cron: '0 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elk-tests-local
+  cancel-in-progress: false
+
+jobs:
+  elk-tests-local:
+    runs-on: [self-hosted, windows, x64]
+    timeout-minutes: 15
+    env:
+      ELK_INTEGRATION: '1'
+      ELK_URL: 'http://localhost:9200'
+      ELK_KIBANA_URL: 'http://localhost:5601'
+      ELK_TEST_INDEX: 'elk-local-advisor-trading'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Run Elasticsearch local tests
+        run: npm run test:elk
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: elk-local-playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

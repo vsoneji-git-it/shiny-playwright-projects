@@ -1,62 +1,17 @@
-name: Elasticsearch Tests
+name: Elasticsearch Cloud Tests
 
 on:
-  schedule:
-    - cron: '0 8 * * 1-5'
   workflow_dispatch:
-    inputs:
-      run_cloud_tests:
-        description: Run optional Elastic Cloud Serverless integration tests
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  group: elk-tests
+  group: elk-tests-cloud
   cancel-in-progress: false
 
 jobs:
-  elk-tests:
-    runs-on: [self-hosted, windows, x64]
-    timeout-minutes: 15
-    env:
-      ELK_INTEGRATION: '1'
-      ELK_URL: 'http://localhost:9200'
-      ELK_KIBANA_URL: 'http://localhost:5601'
-      ELK_TEST_INDEX: 'elk-local-advisor-trading'
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium
-
-      - name: Run Elasticsearch tests
-        run: npm run test:elk
-
-      - name: Upload Playwright report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: elk-tests-playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
-          retention-days: 7
-
-  elk-cloud-tests:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cloud_tests }}
+  elk-tests-cloud:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -106,7 +61,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: elk-cloud-tests-playwright-report
+          name: elk-cloud-playwright-report
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7
