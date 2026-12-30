@@ -18,6 +18,7 @@ Elasticsearch, and Kafka, plus a fixture-based Kafka QA agent demo.
 
 See [the layout guide](docs/test-layout.md) and
 [`suite-mapping.json`](src/test/resources/suite-mapping.json).
+For reporting vulnerabilities, see the [security policy](SECURITY.md).
 
 ## Requirements
 

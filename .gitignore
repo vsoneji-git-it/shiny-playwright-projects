@@ -19,3 +19,7 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Local runner installation and credentials
+/actions-runner/
+/ghtoken*.txt
